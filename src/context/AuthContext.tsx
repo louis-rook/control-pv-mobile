@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { loginMobile } from '../api/auth'
 import { setUnauthorizedHandler } from '../api/client'
 import { saveSession, loadSession, clearSession, type StoredUser } from '../storage/secureStore'
+import { limpiarPdf } from '../storage/pdfLocal'
 
 type AuthState = {
   user: StoredUser | null
@@ -49,6 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     await clearSession()
+    await limpiarPdf()
     setToken(null)
     setUser(null)
   }, [])

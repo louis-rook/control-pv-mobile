@@ -136,7 +136,8 @@ export default function MisPagosHoyModal({ visible, onClose, onCerrado }: Props)
 
   function iniciarEdicion(p: PagoQR) {
     setEditandoId(p.id)
-    setValorEdit(String(p.valor))
+    // El valor llega como "25000.00": sin los decimales, otro dígito al final ("25000.005") se leería como millones
+    setValorEdit(String(Number(p.valor)))
   }
 
   async function guardarEdicion(id: number) {
@@ -182,13 +183,19 @@ export default function MisPagosHoyModal({ visible, onClose, onCerrado }: Props)
     if (cerrado) onCerrado?.()
   }
 
+  // "Atrás" de Android llega siempre a este Modal: con el cierre del datáfono abierto, vuelve a los pagos en vez de cerrar todo
+  function atras() {
+    if (!mostrarDatafono) cerrarPanel()
+    else if (!cerrando) setMostrarDatafono(false)
+  }
+
   const turnoActual = turnosHist.find(t => t.id === verTurnoId)
   // El proxy de fotos exige Bearer token; <Image> no lo manda solo como el
   // navegador manda la cookie de sesión, hay que pasarlo a mano en headers.
   const authHeaders = token ? { Authorization: `Bearer ${token}` } : undefined
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={cerrarPanel}>
+    <Modal visible={visible} animationType="slide" onRequestClose={atras}>
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <View style={styles.header}>
           <View>
@@ -257,6 +264,8 @@ export default function MisPagosHoyModal({ visible, onClose, onCerrado }: Props)
 
             <FlatList
               data={pagos}
+              // Al corregir un valor, el primer toque en ✓ guarda; sin esto solo cerraba el teclado
+              keyboardShouldPersistTaps="handled"
               keyExtractor={p => String(p.id)}
               contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 20 }}
               ListEmptyComponent={<Text style={styles.vacio}>Sin pagos registrados</Text>}

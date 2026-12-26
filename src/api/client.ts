@@ -38,6 +38,10 @@ type FetchOpts = {
   token?: string | null
   body?: unknown
   formData?: FormData
+  /** Corta la petición pasado este tiempo; el error se trata igual que una conexión perdida */
+  timeoutMs?: number
+  /** La respuesta correcta es un archivo (PDF): se devuelve como Uint8Array. Los errores siguen llegando en JSON */
+  binario?: boolean
 }
 
 export async function apiFetch<T = unknown>(path: string, opts: FetchOpts = {}): Promise<T> {
@@ -45,17 +49,27 @@ export async function apiFetch<T = unknown>(path: string, opts: FetchOpts = {}):
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`
   if (!opts.formData) headers['Content-Type'] = 'application/json'
 
-  const res = await fetch(`${BASE_URL}${path}`, {
-    method: opts.method ?? 'GET',
-    headers,
-    body: opts.formData ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
-  })
+  const corte = opts.timeoutMs ? new AbortController() : null
+  const reloj = corte ? setTimeout(() => corte.abort(), opts.timeoutMs) : undefined
 
+  let res: Response
   let data: unknown = null
   try {
-    data = await res.json()
-  } catch {
-    // respuesta sin cuerpo JSON
+    res = await fetch(`${BASE_URL}${path}`, {
+      method: opts.method ?? 'GET',
+      headers,
+      body: opts.formData ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
+      signal: corte?.signal,
+    })
+    try {
+      data = opts.binario && res.ok ? new Uint8Array(await res.arrayBuffer()) : await res.json()
+    } catch (e) {
+      // Se cortó por tiempo mientras llegaba la respuesta: no se sabe qué contestó el servidor. Un archivo a medias tampoco sirve
+      if (corte?.signal.aborted || (opts.binario && res.ok)) throw e
+      // respuesta sin cuerpo JSON
+    }
+  } finally {
+    clearTimeout(reloj)
   }
 
   if (!res.ok) {

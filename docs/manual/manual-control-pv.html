@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual de la app Control PV</title>
+<style>
+  :root { --azul: #0047ba; --marino: #0b2a6b; --verde: #0b7a4b; --morado: #6b3fc9; --ambar: #b45309; --rojo: #b91c1c; --tinta: #1b2540; --suave: #53617d; --linea: #d3deee; --cielo: #ebf4ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: #fff; }
+  main { max-width: 900px; margin: 0 auto; padding: 0 24px 64px; }
+  h1, h2, h3 { line-height: 1.2; text-wrap: balance; color: var(--marino); }
+  h2 { font-size: 30px; margin: 0 0 8px; }
+  h3 { font-size: 20px; margin: 32px 0 6px; }
+  p, ul, ol { margin: 0 0 12px; max-width: 72ch; }
+  ul, ol { padding-left: 24px; }
+  li { margin-bottom: 5px; }
+  a { color: var(--azul); }
+  .portada { background: var(--azul); color: #fff; padding: 56px 24px 0; overflow: hidden; }
+  .portada > div { max-width: 852px; margin: 0 auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: end; }
+  .portada h1 { color: #fff; font-size: 46px; margin: 0 0 16px; }
+  .portada p { font-size: 19px; }
+  .portada .datos { font-size: 15px; margin: 28px 0 48px; }
+  .portada .equipos { display: flex; gap: 14px; height: 400px; }
+  .portada img { width: 50%; height: auto; align-self: flex-start; border-radius: 18px 18px 0 0; }
+  .portada img + img { margin-top: 44px; }
+  section { padding-top: 52px; }
+  .modo { --c: var(--azul); }
+  .modo.aliado { --c: var(--verde); }
+  .modo.qr { --c: var(--morado); }
+  .modo > header { background: var(--c); color: #fff; border-radius: 14px; padding: 22px 26px; margin-bottom: 20px; }
+  .modo > header h2 { color: #fff; }
+  .modo > header p { margin: 0; font-size: 17px; }
+  .modo h3 { color: var(--c); }
+  .fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 16px 0 22px; }
+  .fotos.dos { grid-template-columns: repeat(2, 1fr); max-width: 590px; }
+  figure { margin: 0; break-inside: avoid; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--linea); border-radius: 14px; }
+  figcaption { font-size: 14px; line-height: 1.4; color: var(--suave); margin-top: 8px; }
+  .aviso { border: 1px solid #f0cf8e; background: #fffaeb; color: #6f3905; border-radius: 10px; padding: 12px 16px; margin: 14px 0; max-width: 76ch; break-inside: avoid; }
+  .aviso.no { border-color: #f1b5b5; background: #fff4f4; color: #861717; }
+  .tabla { overflow-x: auto; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--linea); }
+  th { color: var(--marino); background: var(--cielo); }
+  tr { break-inside: avoid; }
+  .indice { columns: 2; padding-left: 22px; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--linea); font-size: 14px; color: var(--suave); }
+  @media (max-width: 700px) {
+    .portada > div { grid-template-columns: 1fr; } .portada h1 { font-size: 36px; } .portada .datos { margin-bottom: 8px; }
+    .fotos, .fotos.dos { grid-template-columns: repeat(2, 1fr); gap: 12px; } .indice { columns: 1; }
+  }
+  @page { size: A4; margin: 14mm 13mm; }
+  @media print {
+    body { font-size: 11.5pt; } main { padding: 0; max-width: none; }
+    .portada, .modo > header, th, .aviso { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .portada { border-radius: 14px; } .modo, #problemas, #lideres { break-before: page; }
+    h2, h3 { break-after: avoid; } .fotos { break-inside: avoid; } section { padding-top: 30px; } .modo { padding-top: 0; }
+    figure img { max-height: 118mm; width: auto; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="portada"><div>
+  <div>
+    <h1>Manual de la app Control PV</h1>
+    <p>Cómo abrir el turno, vender, registrar pagos y cerrar desde el celular en los puntos de venta.</p>
+    <p class="datos">Versión 1.4.0 de la app<br>26 de diciembre de 2026<br>Área de Sistemas, Lácteos del Cesar SAS</p>
+  </div>
+  <div class="equipos"><img src="img/04-carrito.jpg" alt="Pantalla Vender con productos elegidos"><img src="img/06-efectivo.jpg" alt="Pantalla de cobro en efectivo"></div>
+</div></div>
+
+<main>
+
+<section id="inicio">
+  <h2>Antes de empezar</h2>
+  <p>La app trabaja de tres formas. No la eliges tú: depende de cómo esté configurado tu punto de venta y tu turno. La app abre sola la pantalla que te corresponde.</p>
+  <div class="tabla"><table>
+    <tr><th>Forma de trabajo</th><th>Qué registras</th><th>Quién recibe el dinero</th><th>Cómo cierras</th></tr>
+    <tr><td><a href="#ventas"><strong>Con ventas</strong></a></td><td>Cada venta, con sus productos, precios y pagos</td><td>Tú</td><td>Cuentas la caja y la app te dice si cuadra</td></tr>
+    <tr><td><a href="#aliado"><strong>Sin precio</strong></a></td><td>Solo productos y cantidades</td><td>El aliado, en su caja</td><td>Revisas el resumen y confirmas</td></tr>
+    <tr><td><a href="#qr"><strong>Solo Pagos QR</strong></a></td><td>La foto y el valor de cada pago QR</td><td>Tú, por transferencia</td><td>Foto del cierre del datáfono y número de recogida</td></tr>
+  </table></div>
+  <p>Las pantallas de este manual usan puntos, cajeras, productos y valores inventados.</p>
+
+  <h3>Contenido</h3>
+  <ul class="indice">
+    <li><a href="#entrar">Entrar y salir de la app</a></li>
+    <li><a href="#ventas">Forma 1: con ventas</a></li>
+    <li><a href="#aliado">Forma 2: sin precio</a></li>
+    <li><a href="#qr">Forma 3: solo Pagos QR</a></li>
+    <li><a href="#problemas">Si algo sale mal</a></li>
+    <li><a href="#lideres">Para líderes y Sistemas</a></li>
+  </ul>
+</section>
+
+<section id="entrar">
+  <h2>Entrar y salir de la app</h2>
+  <ol>
+    <li>Escribe tu usuario y tu contraseña, y toca <strong>Ingresar al Sistema</strong>.</li>
+    <li>Si tu cuenta tiene verificación en dos pasos, escribe el código de 6 dígitos de tu app autenticadora.</li>
+    <li>Para salir, toca <strong>Salir</strong> arriba a la derecha y confirma.</li>
+  </ol>
+  <div class="fotos dos">
+    <figure><img src="img/01-login.jpg" alt="Pantalla de ingreso"><figcaption>Ingreso con usuario y contraseña.</figcaption></figure>
+    <figure><img src="img/27-salir.jpg" alt="Confirmación para cerrar sesión"><figcaption>La app siempre pregunta antes de salir.</figcaption></figure>
+  </div>
+  <div class="aviso">Salir de la app no cierra tu turno. Primero cierra el turno y después sal.</div>
+</section>
+
+<section id="ventas" class="modo">
+  <header><h2>Forma 1: con ventas</h2><p>Para los puntos donde tú vendes y recibes el dinero.</p></header>
+
+  <h3>Abrir el turno</h3>
+  <ol>
+    <li>Revisa que el punto y el horario sean los tuyos.</li>
+    <li>Cuenta el dinero de la base. Debe ser igual al valor que muestra la pantalla.</li>
+    <li>Toca <strong>Abrir turno</strong>. La app te lleva a los productos.</li>
+  </ol>
+  <p>Si dice «No tienes turno programado hoy», pídele a tu líder que lo programe y toca <strong>Revisar de nuevo</strong>.</p>
+
+  <h3>Elegir los productos</h3>
+  <ol>
+    <li>Toca un producto para agregarlo. Cada toque suma uno; el círculo azul dice cuántos van.</li>
+    <li>Toca <strong>−</strong> para quitar uno.</li>
+    <li>Usa <strong>Buscar producto</strong> si no lo ves, o la ☆ para dejarlo en <strong>Favoritos</strong>. Los favoritos son los mismos para todo el punto.</li>
+    <li>Revisa el total de abajo y toca <strong>Cobrar</strong>.</li>
+  </ol>
+  <div class="fotos">
+    <figure><img src="img/02-inicio.jpg" alt="Abrir turno con la base"><figcaption>Abrir turno, con la base que recibes.</figcaption></figure>
+    <figure><img src="img/03-vender.jpg" alt="Catálogo de productos"><figcaption>Los productos de tu punto con su precio.</figcaption></figure>
+    <figure><img src="img/04-carrito.jpg" alt="Productos elegidos"><figcaption>Tres productos elegidos y el total de la venta.</figcaption></figure>
+  </div>
+  <p>Toca «ver detalle», junto al total, para revisar la lista, cambiar cantidades o vaciar la venta.</p>
+
+  <h3>Cobrar en efectivo</h3>
+  <ol>
+    <li>Toca <strong>Efectivo</strong>. El valor se llena solo con lo que falta.</li>
+    <li>Si quieres, escribe cuánto recibiste. La app calcula el cambio.</li>
+    <li>Entrega el cambio y toca <strong>Confirmar venta</strong>.</li>
+  </ol>
+  <div class="fotos">
+    <figure><img src="img/05-cobro.jpg" alt="Elegir medio de pago"><figcaption>Elige cómo paga el cliente.</figcaption></figure>
+    <figure><img src="img/06-efectivo.jpg" alt="Cambio calculado"><figcaption>Recibido $ 20.000, cambio $ 9.500.</figcaption></figure>
+    <figure><img src="img/07-lista.jpg" alt="Venta registrada"><figcaption>La venta quedó registrada, con su número.</figcaption></figure>
+  </div>
+
+  <h3>Cobrar con datáfono, transferencia o dos medios</h3>
+  <ol>
+    <li><strong>Datáfono:</strong> pasa la tarjeta y confirma el valor. El número de aprobación es opcional. Nunca escribas el número completo de la tarjeta.</li>
+    <li><strong>Transferencia:</strong> toma la foto del comprobante o elígela de la galería. Sin foto no se puede confirmar.</li>
+    <li><strong>Dos medios:</strong> cambia el valor del primero y agrega el segundo. La app le pone lo que falta.</li>
+  </ol>
+  <div class="fotos">
+    <figure><img src="img/09-datafono.jpg" alt="Parte del pago con datáfono"><figcaption>$ 8.000 con datáfono; faltan $ 10.000.</figcaption></figure>
+    <figure><img src="img/10-transferencia.jpg" alt="Transferencia sin foto"><figcaption>La transferencia pide la foto del comprobante.</figcaption></figure>
+    <figure><img src="img/11-foto.jpg" alt="Foto adjunta y confirmar activo"><figcaption>Con la foto lista, se activa «Confirmar venta».</figcaption></figure>
+  </div>
+
+  <h3>Comprobante y anulación</h3>
+  <p>En <strong>Mis ventas</strong> ves todo lo del turno. Toca <strong>Comprobante</strong> para mostrárselo al cliente. No es una factura.</p>
+  <p>Para entregarlo en PDF tienes dos botones, apenas registras la venta y también dentro del comprobante:</p>
+  <ul>
+    <li><strong>Compartir PDF:</strong> abre las apps del celular, como WhatsApp o correo. Revisa bien a quién se lo envías.</li>
+    <li><strong>Descargar PDF:</strong> lo guarda en el celular. La primera vez después de entrar, Android pregunta la carpeta: toca «Usar esta carpeta» y «Permitir». Luego se guarda ahí sin preguntar, hasta que salgas de la app con «Salir».</li>
+  </ul>
+  <div class="fotos dos">
+    <figure><img src="img/08-comprobante.jpg" alt="Comprobante con los botones de PDF"><figcaption>Comprobante, con los botones para descargar y compartir.</figcaption></figure>
+    <figure><img src="img/50-compartir.jpg" alt="Menú para compartir el PDF"><figcaption>Compartir: elige la app. Verás las que tenga tu celular.</figcaption></figure>
+  </div>
+  <p>Los PDF necesitan señal. Una venta que todavía está por enviar no tiene PDF hasta que se registre.</p>
+  <p>Si te equivocaste, toca <strong>Anular</strong>, escribe el motivo (mínimo 10 caracteres) y confirma. Después registra la venta correcta. Solo puedes anular mientras el turno esté abierto y no hayas empezado el cierre.</p>
+  <div class="fotos dos">
+    <figure><img src="img/13-misventas.jpg" alt="Lista de ventas del turno"><figcaption>Mis ventas, con el total vendido.</figcaption></figure>
+    <figure><img src="img/14-anular.jpg" alt="Anular una venta con motivo"><figcaption>Anular pide siempre un motivo.</figcaption></figure>
+  </div>
+
+  <h3>Vender sin señal</h3>
+  <p>Si se va la señal con el turno abierto, sigue vendiendo en efectivo o con datáfono. La venta queda guardada en el celular y se envía sola cuando vuelva la conexión. También puedes tocar <strong>Enviar ahora</strong>.</p>
+  <div class="fotos dos">
+    <figure><img src="img/16-sinsenal.jpg" alt="Una venta pendiente por enviar"><figcaption>Una venta guardada, esperando señal.</figcaption></figure>
+    <figure><img src="img/17-puerta.jpg" alt="No se puede cerrar con ventas pendientes"><figcaption>Con ventas por enviar todavía no puedes cerrar.</figcaption></figure>
+  </div>
+  <div class="aviso no"><strong>No registres la venta otra vez.</strong> Ya está guardada; si la repites, quedará doble. No borres la app ni sus datos mientras haya ventas por enviar.</div>
+  <p>Necesitas señal para abrir la app, abrir o cerrar el turno, y cobrar por transferencia, porque la foto se sube en ese momento.</p>
+
+  <h3>Cerrar el turno</h3>
+  <ol>
+    <li>Toca <strong>Cerrar turno</strong>.</li>
+    <li>Cuenta todo el efectivo de la caja, <strong>incluida la base</strong>, y escríbelo.</li>
+    <li>Escribe el total que imprime el cierre del datáfono. Si no hubo ventas con datáfono, escribe 0.</li>
+    <li>Toca <strong>Registrar conteo</strong> y confirma. Desde ese momento ya no puedes vender ni anular.</li>
+  </ol>
+  <div class="fotos">
+    <figure><img src="img/18-contar.jpg" alt="Contar la caja"><figcaption>El conteo del efectivo y del datáfono.</figcaption></figure>
+    <figure><img src="img/19-confirma.jpg" alt="Confirmar el conteo"><figcaption>Revisa los valores antes de confirmar.</figcaption></figure>
+    <figure><img src="img/20-nocuadra.jpg" alt="La caja no cuadra"><figcaption>Aquí faltan $ 800 en efectivo.</figcaption></figure>
+  </div>
+  <p><strong>Si no cuadra,</strong> puedes volver a contar una sola vez. Si la diferencia sigue, explica el motivo; lo revisa tu líder. Las transferencias no las cuentas: la app las compara con las fotos.</p>
+  <p><strong>Para terminar,</strong> adjunta la foto del cierre del datáfono si la app la pide, toca <strong>Cerrar turno</strong> y espera el mensaje «Turno cerrado».</p>
+  <p><strong>El reporte del cierre</strong> se baja ahí mismo, con <strong>Descargar PDF</strong> o <strong>Compartir PDF</strong>, antes de tocar «Listo». Trae el cuadre, los productos vendidos y el espacio para las firmas. Si se te pasó, lo encuentras durante 7 días en la web, en Vender, «Mis cierres».</p>
+  <div class="fotos">
+    <figure><img src="img/21-explica.jpg" alt="Explicar la diferencia"><figcaption>Volver a contar o explicar la diferencia.</figcaption></figure>
+    <figure><img src="img/23-cuadra.jpg" alt="La caja cuadra"><figcaption>Después de contar bien, la caja cuadra.</figcaption></figure>
+    <figure><img src="img/25-cerrado.jpg" alt="Turno cerrado"><figcaption>Turno cerrado, con el reporte en PDF.</figcaption></figure>
+  </div>
+</section>
+
+<section id="aliado" class="modo aliado">
+  <header><h2>Forma 2: sin precio</h2><p>Para los puntos donde el cliente le paga al aliado, por ejemplo en las cajas del almacén.</p></header>
+  <p>Registras qué entregas y cuánto. No verás precios, base, medios de pago ni conteo de caja.</p>
+
+  <h3>Abrir el turno y registrar</h3>
+  <ol>
+    <li>Revisa el punto y toca <strong>Abrir turno</strong>.</li>
+    <li>Toca los productos que entregas. Abajo ves las unidades, no el dinero.</li>
+    <li>Toca <strong>Registrar</strong>, revisa la lista y toca <strong>Confirmar venta</strong>.</li>
+  </ol>
+  <div class="fotos">
+    <figure><img src="img/30-sp-abrir.jpg" alt="Abrir turno donde cobra el aliado"><figcaption>La app avisa que el dinero lo cobra el aliado.</figcaption></figure>
+    <figure><img src="img/32-sp-carrito.jpg" alt="Productos elegidos sin precio"><figcaption>Productos y unidades, sin precios.</figcaption></figure>
+    <figure><img src="img/33-sp-revisa.jpg" alt="Revisar la venta"><figcaption>Revisa antes de confirmar.</figcaption></figure>
+  </div>
+
+  <h3>Promociones</h3>
+  <p>Cuando hay una promoción activa, la app calcula lo gratis y te dice cuánto entregar. En el ejemplo, el cliente lleva 2 paletas y recibe 1 gratis: entregas 3.</p>
+  <div class="aviso">Marca solo lo que el cliente compra. No agregues la unidad gratis: la app la suma sola.</div>
+  <div class="fotos">
+    <figure><img src="img/34-sp-lista.jpg" alt="Venta registrada con producto gratis"><figcaption>Venta registrada, con lo que debes entregar.</figcaption></figure>
+    <figure><img src="img/35-sp-comprobante.jpg" alt="Comprobante sin precios"><figcaption>El comprobante muestra solo cantidades.</figcaption></figure>
+    <figure><img src="img/36-sp-mis.jpg" alt="Mis ventas sin precios"><figcaption>Mis ventas. Aquí también puedes anular.</figcaption></figure>
+  </div>
+
+  <h3>Cerrar el turno</h3>
+  <ol>
+    <li>Toca <strong>Cerrar turno</strong> y revisa el resumen de productos.</li>
+    <li>Si algo está mal, vuelve a <strong>Mis ventas</strong> y corrígelo antes de cerrar.</li>
+    <li>Toca <strong>Confirmar cierre</strong>. No hay conteo de caja ni foto.</li>
+    <li>Descarga o comparte el reporte en PDF, si lo necesitas. Igual que el comprobante, lleva cantidades y ningún valor.</li>
+  </ol>
+  <div class="fotos dos">
+    <figure><img src="img/37-sp-cierre.jpg" alt="Resumen del turno"><figcaption>Resumen de lo registrado en el turno.</figcaption></figure>
+    <figure><img src="img/38-sp-cerrado.jpg" alt="Turno del aliado cerrado"><figcaption>El turno quedó cerrado.</figcaption></figure>
+  </div>
+  <p>Sin señal funciona igual que en la forma 1: la venta se guarda y se envía sola.</p>
+</section>
+
+<section id="qr" class="modo qr">
+  <header><h2>Forma 3: solo Pagos QR</h2><p>Para los puntos donde solo registras los pagos que llegan por QR.</p></header>
+
+  <h3>Iniciar el turno y registrar un pago</h3>
+  <ol>
+    <li>Toca <strong>Iniciar turno</strong>. Si rotas entre puntos, primero elige dónde estás hoy.</li>
+    <li>Toma la foto del comprobante del cliente, o elígela de la galería.</li>
+    <li>Escribe el valor. Revisa la línea «Se registrará», que muestra cómo lo entendió la app.</li>
+    <li>Toca <strong>Registrar pago</strong> y espera el aviso verde.</li>
+  </ol>
+  <div class="fotos">
+    <figure><img src="img/40-qr-inicio.jpg" alt="Iniciar turno de Pagos QR"><figcaption>Iniciar el turno.</figcaption></figure>
+    <figure><img src="img/42-qr-lleno.jpg" alt="Pago con foto y valor"><figcaption>Foto y valor del pago.</figcaption></figure>
+    <figure><img src="img/43-qr-ok.jpg" alt="Pago registrado"><figcaption>El pago quedó registrado.</figcaption></figure>
+  </div>
+  <div class="aviso">En esta forma los pagos <strong>no</strong> se guardan sin señal. Si no aparece el aviso verde, abre «Mis pagos de hoy» y mira si quedó antes de repetirlo.</div>
+
+  <h3>Revisar y corregir</h3>
+  <p>Toca <strong>Mis pagos de hoy · Cerrar día</strong>. Usa ✏️ para corregir el valor y ✓ para guardarlo. Usa 🗑️ para eliminar un pago repetido. En «Turnos anteriores» consultas los que ya cerraste.</p>
+  <div class="fotos dos">
+    <figure><img src="img/44-qr-mis.jpg" alt="Mis pagos de hoy"><figcaption>Pagos del día y su total.</figcaption></figure>
+    <figure><img src="img/47-qr-corregido.jpg" alt="Pago corregido"><figcaption>El mismo pago, corregido a $27.000.</figcaption></figure>
+  </div>
+
+  <h3>Cerrar el día</h3>
+  <ol>
+    <li>En «Mis pagos de hoy», toca <strong>Cerrar día</strong>.</li>
+    <li>Adjunta la foto del cierre del datáfono.</li>
+    <li>Escribe el número de recogida del cuadre de caja, solo dígitos.</li>
+    <li>Toca <strong>Confirmar cierre</strong> y espera «Día cerrado correctamente».</li>
+  </ol>
+  <p>En los puntos nacionales, la app solo pide confirmar: no hay foto ni número de recogida.</p>
+  <div class="fotos">
+    <figure><img src="img/45-qr-cerrar.jpg" alt="Formulario de cierre"><figcaption>Lo que pide el cierre.</figcaption></figure>
+    <figure><img src="img/48-qr-cierre-lleno.jpg" alt="Cierre con foto y número"><figcaption>Foto y número listos.</figcaption></figure>
+    <figure><img src="img/49-qr-cerrado.jpg" alt="Día cerrado"><figcaption>El día quedó cerrado.</figcaption></figure>
+  </div>
+</section>
+
+<section id="problemas">
+  <h2>Si algo sale mal</h2>
+  <div class="tabla"><table>
+    <tr><th>Qué ves</th><th>Qué hacer</th></tr>
+    <tr><td>«Venta guardada en este celular»</td><td>No la repitas. Se envía sola cuando vuelva la señal.</td></tr>
+    <tr><td>«La venta no se registró» y un motivo</td><td>Lee el motivo, corrige y confirma otra vez. Si se repite, avisa a tu líder.</td></tr>
+    <tr><td>«Todavía no puedes cerrar el turno»</td><td>Busca señal y toca «Enviar ahora». Si falla muchas veces aparece «Cerrar sin esperar»: úsalo solo después de avisar a tu líder.</td></tr>
+    <tr><td>Ventas sin registrar al cerrar</td><td>Avisa a tu líder antes de cerrar y dile qué ventas son.</td></tr>
+    <tr><td>«¿Es la misma venta?»</td><td>Ya se subió la foto de una transferencia y esa venta no terminó. Responde «Sí» solo si es el mismo cliente.</td></tr>
+    <tr><td>Un turno pendiente de otro día</td><td>Ciérralo primero. Hasta entonces no puedes abrir el de hoy.</td></tr>
+    <tr><td>«Este turno ya no está abierto»</td><td>El turno ya se cerró. Toca «Listo».</td></tr>
+    <tr><td>«No tienes turno programado hoy»</td><td>Pide a tu líder que lo programe y toca «Revisar de nuevo».</td></tr>
+    <tr><td>No se pudo guardar o compartir el PDF</td><td>Revisa la señal y toca otra vez. Si falla al guardar, elige la carpeta «Documentos».</td></tr>
+    <tr><td>La app no abre la cámara</td><td>En los ajustes del celular, permite que Control PV use la cámara.</td></tr>
+    <tr><td>Falta un producto o el precio está mal</td><td>No lo cambies por otro. Avisa a tu líder.</td></tr>
+  </table></div>
+
+  <h3>Cuida tu cuenta y los datos</h3>
+  <ul>
+    <li>No prestes tu usuario: todo lo que se registra queda a tu nombre.</li>
+    <li>Usa siempre el mismo celular durante el turno. Las ventas sin enviar están solo en ese celular.</li>
+    <li>Fotografía solo el comprobante, nunca la tarjeta ni la cédula del cliente.</li>
+  </ul>
+</section>
+
+<section id="lideres">
+  <h2>Para líderes y Sistemas</h2>
+  <h3>Qué decide la forma de trabajo</h3>
+  <div class="tabla"><table>
+    <tr><th>Configuración del punto en la web</th><th>Lo que ve la cajera</th></tr>
+    <tr><td>Trabaja en «ventas» y recibe dinero</td><td>Forma 1, con precios y cuadre de caja</td></tr>
+    <tr><td>Trabaja en «ventas» y no recibe dinero</td><td>Forma 2, sin precios</td></tr>
+    <tr><td>Trabaja en «Pagos QR»</td><td>Forma 3</td></tr>
+  </table></div>
+  <ul>
+    <li>El turno guarda la forma con la que se abrió. Un cambio en el punto se aplica desde el siguiente turno.</li>
+    <li>Un turno programado para hoy se abre como turno de ventas. Una cajera rotativa sin programación solo puede abrir en puntos de Pagos QR.</li>
+    <li>Para vender, el punto necesita su configuración de Siesa validada y una lista de precios. Los puntos nacionales usan además la lista de precios de la app.</li>
+    <li>Las promociones se activan por punto y solo en los nacionales.</li>
+  </ul>
+  <h3>Lo que la app no hace</h3>
+  <ul>
+    <li>No abre sin conexión; solo sigue vendiendo si ya estaba abierta con el turno iniciado.</li>
+    <li>No muestra «Mis cierres»: el reporte se baja al cerrar o, después, desde la web.</li>
+    <li>No tiene botón de imprimir. Se puede compartir el PDF con la opción de impresión del celular, o imprimir desde la web.</li>
+    <li>No se actualiza sola: cada versión nueva exige instalar un APK nuevo.</li>
+  </ul>
+</section>
+
+<footer>Manual hecho con la app en ambiente de pruebas. Si una pantalla cambia, actualiza también su captura en la carpeta <code>docs/manual/img</code>.</footer>
+</main>
+</body>
+</html>

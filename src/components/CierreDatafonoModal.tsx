@@ -21,17 +21,21 @@ export default function CierreDatafonoModal({ visible, cerrando, error, onCancel
   const [foto, setFoto] = useState<string | null>(null)
   const [numero, setNumero] = useState('')
   const [errorLocal, setErrorLocal] = useState('')
-  const [kbHeight, setKbHeight] = useState(0)
+  // Borde superior del teclado en pantalla (null = cerrado) y alto real de este panel. Según la versión de Android la ventana ya se
+  // encoge sola con el teclado: restar siempre su alto lo descontaba dos veces y el formulario quedaba en blanco
+  const [tecladoY, setTecladoY] = useState<number | null>(null)
+  const [altoPanel, setAltoPanel] = useState(0)
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null) // desde RN 0.82 ScrollView es un componente función: el tipo del ref es su instancia
   const { height: screenHeight } = useWindowDimensions()
   const insets = useSafeAreaInsets()
 
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', e => {
-      setKbHeight(e.endCoordinates.height)
-      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50)
+      setTecladoY(e.endCoordinates.screenY)
+      // Se espera a que la ventana termine de acomodarse: antes, el desplazamiento se pasaba del final
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 300)
     })
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKbHeight(0))
+    const hide = Keyboard.addListener('keyboardDidHide', () => setTecladoY(null))
     return () => { show.remove(); hide.remove() }
   }, [])
 
@@ -59,15 +63,18 @@ export default function CierreDatafonoModal({ visible, cerrando, error, onCancel
     onConfirmar(foto, numero.trim())
   }
 
+  const alto = altoPanel || screenHeight
+  const tapado = tecladoY === null ? 0 : Math.max(0, alto - tecladoY)
+
   return (
-    <View style={styles.fondo}>
+    <View style={styles.fondo} onLayout={e => setAltoPanel(e.nativeEvent.layout.height)}>
       <View
         style={[
           styles.card,
           {
             paddingBottom: insets.bottom + 16,
-            marginBottom: kbHeight,
-            maxHeight: (kbHeight > 0 ? screenHeight - kbHeight : screenHeight * 0.85) - insets.bottom - insets.top,
+            marginBottom: tapado,
+            maxHeight: tecladoY === null ? alto * 0.85 - insets.bottom - insets.top : alto - tapado - insets.top,
           },
         ]}
       >
@@ -93,7 +100,6 @@ export default function CierreDatafonoModal({ visible, cerrando, error, onCancel
             keyboardType="numeric"
             placeholder="Ej: 123456"
             style={styles.input}
-            onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100)}
           />
 
           <View style={styles.botones}>

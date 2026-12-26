@@ -35,6 +35,15 @@ export async function postAbrirTurno(token: string, puntoVentaId?: number) {
   })
 }
 
+/**
+ * Abre el turno de ventas que le corresponde hoy (el punto lo decide el servidor). `soporta_ventas` le dice al
+ * servidor que esta versión de la app sabe vender y cerrar con cuadre; las anteriores no lo mandan y reciben el
+ * mensaje de abrirlo desde la web.
+ */
+export async function postAbrirTurnoVentas(token: string) {
+  return apiFetch<Turno>('/api/qr/turno', { method: 'POST', token, body: { accion: 'abrir', soporta_ventas: true }, timeoutMs: 25_000 })
+}
+
 export async function postCerrarTurno(
   token: string,
   turnoId?: number,

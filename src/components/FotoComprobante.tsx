@@ -2,11 +2,16 @@ import React from 'react'
 import { View, Text, Image, TouchableOpacity, StyleSheet, Alert } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import * as ImageManipulator from 'expo-image-manipulator'
+import type { OrigenFoto } from '../types/vender'
+
+/** De dónde salió la foto y su fecha original (AAAA-MM-DDTHH:MM:SS), para la revisión del cierre. */
+export type DatosFoto = { origen: OrigenFoto; fecha: string | null }
 
 type Props = {
   uri: string | null
-  onChange: (uri: string | null) => void
+  onChange: (uri: string | null, datos?: DatosFoto) => void
   placeholderTexto?: string
+  deshabilitado?: boolean
 }
 
 async function comprimir(uri: string): Promise<string> {
@@ -18,18 +23,31 @@ async function comprimir(uri: string): Promise<string> {
   return result.uri
 }
 
-export default function FotoComprobante({ uri, onChange, placeholderTexto = 'Sin foto del comprobante' }: Props) {
+// Del EXIF solo se toma la fecha; el resto (incluida la ubicación, si la trae) se descarta aquí mismo y la
+// foto que se sube es la recomprimida
+function fechaExif(exif: Record<string, unknown> | null | undefined): string | null {
+  const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}:\d{2}:\d{2})/.exec(String(exif?.DateTimeOriginal ?? ''))
+  return m ? `${m[1]}-${m[2]}-${m[3]}T${m[4]}` : null
+}
+
+export default function FotoComprobante({ uri, onChange, placeholderTexto = 'Sin foto del comprobante', deshabilitado = false }: Props) {
+  async function usar(result: ImagePicker.ImagePickerResult, origen: OrigenFoto) {
+    if (result.canceled || !result.assets[0]) return
+    try {
+      const comprimida = await comprimir(result.assets[0].uri)
+      onChange(comprimida, { origen, fecha: fechaExif(result.assets[0].exif) })
+    } catch {
+      Alert.alert('No se pudo usar la foto', 'Toma la foto otra vez o elige una distinta.')
+    }
+  }
+
   async function tomarFoto() {
     const perm = await ImagePicker.requestCameraPermissionsAsync()
     if (!perm.granted) {
       Alert.alert('Permiso requerido', 'Necesitamos acceso a la cámara para tomar la foto del comprobante.')
       return
     }
-    const result = await ImagePicker.launchCameraAsync({ quality: 0.8, allowsEditing: false })
-    if (!result.canceled && result.assets[0]) {
-      const comprimida = await comprimir(result.assets[0].uri)
-      onChange(comprimida)
-    }
+    await usar(await ImagePicker.launchCameraAsync({ quality: 0.8, allowsEditing: false, exif: true }), 'camara')
   }
 
   async function elegirDeGaleria() {
@@ -38,11 +56,7 @@ export default function FotoComprobante({ uri, onChange, placeholderTexto = 'Sin
       Alert.alert('Permiso requerido', 'Necesitamos acceso a la galería para adjuntar la foto.')
       return
     }
-    const result = await ImagePicker.launchImageLibraryAsync({ quality: 0.8, mediaTypes: ['images'] })
-    if (!result.canceled && result.assets[0]) {
-      const comprimida = await comprimir(result.assets[0].uri)
-      onChange(comprimida)
-    }
+    await usar(await ImagePicker.launchImageLibraryAsync({ quality: 0.8, mediaTypes: ['images'], exif: true }), 'galeria')
   }
 
   return (
@@ -50,7 +64,7 @@ export default function FotoComprobante({ uri, onChange, placeholderTexto = 'Sin
       {uri ? (
         <View>
           <Image source={{ uri }} style={styles.preview} />
-          <TouchableOpacity onPress={() => onChange(null)} style={styles.quitar}>
+          <TouchableOpacity onPress={() => onChange(null)} disabled={deshabilitado} style={styles.quitar}>
             <Text style={styles.quitarTexto}>Quitar foto</Text>
           </TouchableOpacity>
         </View>
@@ -60,10 +74,10 @@ export default function FotoComprobante({ uri, onChange, placeholderTexto = 'Sin
         </View>
       )}
       <View style={styles.botones}>
-        <TouchableOpacity onPress={tomarFoto} style={[styles.btn, styles.btnPrimario]}>
+        <TouchableOpacity onPress={tomarFoto} disabled={deshabilitado} style={[styles.btn, styles.btnPrimario]}>
           <Text style={styles.btnPrimarioTexto}>📷 Tomar foto</Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={elegirDeGaleria} style={[styles.btn, styles.btnSecundario]}>
+        <TouchableOpacity onPress={elegirDeGaleria} disabled={deshabilitado} style={[styles.btn, styles.btnSecundario]}>
           <Text style={styles.btnSecundarioTexto}>Galería</Text>
         </TouchableOpacity>
       </View>

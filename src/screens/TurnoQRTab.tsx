@@ -15,7 +15,8 @@ function fmtFecha(s: string) {
   return new Date(s + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
-export default function TurnoQRTab() {
+/** `onTurnoDeVentas`: al abrir, el servidor dijo que hoy le toca un turno de ventas (se programó con la app abierta). */
+export default function TurnoQRTab({ onTurnoDeVentas }: { onTurnoDeVentas?: () => void }) {
   const { user, token } = useAuth()
   const pvFijo = user?.punto_venta_id ?? null
   const esRotatoria = user?.rol === 'pvv' && !pvFijo
@@ -60,6 +61,7 @@ export default function TurnoQRTab() {
       const t = await postAbrirTurno(token, puntoId)
       setTurnoHoy(t)
     } catch (e) {
+      if (onTurnoDeVentas && e instanceof ApiError && e.datos?.codigo === 'turno_de_ventas_en_web') { onTurnoDeVentas(); return }
       setError(e instanceof ApiError ? e.message : 'Error al abrir turno')
     } finally {
       setAbriendo(false)

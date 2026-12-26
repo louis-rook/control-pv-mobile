@@ -5,6 +5,8 @@ App Expo (React Native + TypeScript) para los roles `pvn` (Puntos de Venta Nacio
 - **pvn**: registra ventas diarias por turno y sube comprobantes de pago QR (su punto de venta es fijo, asignado por el admin).
 - **pvv**: si tiene un punto de venta fijo asignado, abre turno directo ahí; si es rotativa (sin punto fijo), elige el punto al abrir turno. El turno (abrir/cerrar) es el mismo estado real que usa la web (tabla `pvn_turnos`), consistente entre plataformas.
 
+**Venta con turno:** si el turno o el punto trabaja con ventas, las dos ven Vender (abrir turno, cobrar, mis ventas y cierre con cuadre). Lo decide el servidor en `GET /api/pvn/ventas/contexto`, no el rol. Cada venta se guarda cifrada en el celular antes de enviarla y se reintenta con el mismo uuid. Necesita la API que acepta `soporta_ventas` al abrir turno: despliega la API antes de repartir el APK.
+
 Consume la misma API del backend Next.js (`inventory-app`) vía un JWT propio emitido por `POST /api/auth/mobile/login`.
 
 ## Requisitos previos en el backend
@@ -24,6 +26,16 @@ cp .env.example .env.local
 npx expo start
 ```
 
+Antes de probar, revisa a qué dirección apunta `.env.local`: si es la de producción, las pruebas entran a producción. En el emulador se puede fijar en la misma terminal, sin tocar el archivo:
+
+```powershell
+$env:EXPO_PUBLIC_API_URL = 'http://localhost:3000'
+npx expo start --go --localhost --clear
+```
+
+El manual para las cajeras está en `docs/manual/` (PDF y Word, con las capturas dentro). Se edita el HTML, que toma las capturas de `img/`
+y por eso no se puede enviar solo. Después se imprime a PDF desde el navegador y se rehace el Word con `python docs/manual/generar-word.py`.
+
 Escanea el QR con la app **Expo Go** en un celular conectado a la misma red Wi-Fi que el backend (`npm run dev` en `inventory-app`).
 
 ## Estructura
@@ -38,6 +50,9 @@ src/
   context/                 # AuthContext (sesión)
   api/                      # cliente fetch + wrappers por dominio (incluye turno.ts)
   components/               # FotoComprobante, AppHeader, TabSwitcher, avisos de turno
-  screens/                   # TurnoQRTab (turno + PagoQRForm), PvnVentasTab
-  storage/                    # SecureStore (token + usuario)
+  components/vender/        # catálogo, tirilla, cobro, mis ventas, cierre con cuadre
+  hooks/                    # useColaVentas (envío de la cola)
+  screens/                   # CajaScreen (elige el modo), VenderScreen, TurnoQRTab (turno + PagoQRForm), PvnVentasTab
+  storage/                    # SecureStore (token + usuario, cola de ventas)
+  utils/promociones.ts      # copia de lib/pvn/promociones.ts del backend: cambian juntas
 ```

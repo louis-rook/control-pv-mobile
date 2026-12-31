@@ -33,8 +33,16 @@ $env:EXPO_PUBLIC_API_URL = 'http://localhost:3000'
 npx expo start --go --localhost --clear
 ```
 
-El manual para las cajeras está en `docs/manual/` (PDF y Word, con las capturas dentro). Se edita el HTML, que toma las capturas de `img/`
-y por eso no se puede enviar solo. Después se imprime a PDF desde el navegador y se rehace el Word con `python docs/manual/generar-word.py`.
+El manual para las cajeras está en `docs/manual/` (PDF y Word, con las capturas dentro). Se edita `manual-control-pv.html`, que toma las
+capturas de `img/` y por eso no se puede enviar solo. Después se rehace todo, en este orden:
+
+```powershell
+python docs/manual/marcar-capturas.py   # solo si cambió una captura o sus números
+python docs/manual/generar-pdf.py       # índice y PDF
+python docs/manual/generar-word.py      # Word; al final, ábrelo, Ctrl+E, F9 y guarda para actualizar el índice
+```
+
+Necesita Edge y los paquetes de Python `pillow`, `pypdfium2`, `python-docx` y `lxml`.
 
 Escanea el QR con la app **Expo Go** en un celular conectado a la misma red Wi-Fi que el backend (`npm run dev` en `inventory-app`).
 

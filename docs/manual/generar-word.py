@@ -2,13 +2,15 @@
 
     python docs/manual/generar-word.py
 
-El HTML es la fuente: se edita ahi y se vuelve a generar. Necesita python-docx.
+El HTML es la fuente: se edita ahi y se vuelve a generar, despues de generar-pdf.py (que arma el indice). Necesita python-docx.
+Los numeros del indice los recalcula Word: abrir, Ctrl+E, F9 y guardar.
 """
+import re
 from pathlib import Path
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -60,7 +62,8 @@ doc.core_properties.author = 'Área de Sistemas, Lácteos del Cesar SAS'
 
 
 def limpio(t):
-    return ' '.join((t or '').split())
+    # Sin tocar el espacio duro, que mantiene junto el $ con su valor
+    return re.sub(r'[ \t\r\n]+', ' ', t or '').strip(' ')
 
 
 def corridas(p, nodo, negrita=False, color=None):
@@ -156,11 +159,82 @@ def lista_numerada(items):
         corridas(p, li)
 
 
+def campo(p, instruccion, valor=''):
+    r = p.add_run()
+    for tipo in ('begin', None, 'separate', 'texto', 'end'):
+        if tipo is None:
+            x = OxmlElement('w:instrText')
+            x.set(qn('xml:space'), 'preserve')
+            x.text = f' {instruccion} '
+        elif tipo == 'texto':
+            x = OxmlElement('w:t')
+            x.text = valor
+        else:
+            x = OxmlElement('w:fldChar')
+            x.set(qn('w:fldCharType'), tipo)
+        r._r.append(x)
+    return r
+
+
+marcas = 0
+
+
+def marcador(p, nombre):
+    """Marcador en el titulo: el indice toma de ahi su numero de pagina"""
+    global marcas
+    marcas += 1
+    for tag in ('bookmarkStart', 'bookmarkEnd'):
+        x = OxmlElement(f'w:{tag}')
+        x.set(qn('w:id'), str(marcas))
+        if tag == 'bookmarkStart':
+            x.set(qn('w:name'), nombre)
+        p._p.append(x)
+
+
+def indice(n):
+    for a in n.iter('a'):
+        titulo, pagina = [limpio(x.text_content()) for x in a.findall('span')]
+        capitulo = a.get('class') == 'cap'
+        p = doc.add_paragraph()
+        f = p.paragraph_format
+        f.space_before, f.space_after = Pt(5 if capitulo else 0), Pt(0)
+        f.left_indent = Cm(0 if capitulo else 0.6)
+        f.tab_stops.add_tab_stop(Cm(ANCHO), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+        r = p.add_run(titulo + '\t')
+        corrida = campo(p, f"PAGEREF {a.get('href')[1:].replace('-', '_')}", pagina)
+        for x in (r, corrida):
+            x.font.size, x.bold = Pt(11 if capitulo else 10), capitulo
+            if capitulo:
+                x.font.color.rgb = RGBColor.from_string(AZUL)
+
+
+def pantalla(n):
+    figura, texto = n
+    t = tabla(1, [6.2, ANCHO - 6.2])
+    p = t.cell(0, 0).paragraphs[0]
+    p.paragraph_format.space_after = Pt(0)
+    imagen(p, figura.find('img'), 5.7)
+    c = t.cell(0, 1)
+    for i, x in enumerate(texto, 1):
+        p = c.paragraphs[0] if i == 1 else c.add_paragraph()
+        p.paragraph_format.space_after = Pt(5)
+        if texto.tag == 'ol':
+            p.paragraph_format.left_indent, p.paragraph_format.first_line_indent = Cm(0.8), Cm(-0.8)
+            p.paragraph_format.tab_stops.add_tab_stop(Cm(0.8))
+            r = p.add_run(f'{i}\t')
+            r.bold, r.font.size, r.font.color.rgb = True, Pt(12), RGBColor.from_string('C2410C')
+        corridas(p, x)
+    separador(8)
+
+
 def bloque(n, modo=None):
     clase = n.get('class', '')
     if n.tag in ('h2', 'h3'):
         p = doc.add_paragraph(style='Heading 1' if n.tag == 'h2' else 'Heading 2')
         corridas(p, n, color=modo)
+        nombre = n.get('id') or (n.getparent().get('id') if n.tag == 'h2' else None)
+        if nombre:
+            marcador(p, nombre.replace('-', '_'))
     elif n.tag == 'p':
         corridas(doc.add_paragraph(), n)
     elif n.tag == 'ol':
@@ -175,25 +249,23 @@ def bloque(n, modo=None):
         c.paragraphs[0].style = 'Heading 1'
         c.paragraphs[0].paragraph_format.space_before = Pt(0)
         corridas(c.paragraphs[0], n.find('h2'), color='FFFFFF')
+        marcador(c.paragraphs[0], n.getparent().get('id'))
         p = c.add_paragraph()
         p.paragraph_format.space_after = Pt(0)
         corridas(p, n.find('p'), color='FFFFFF')
         separador()
-    elif 'fotos' in clase:
-        figuras = n.findall('figure')
-        t = tabla(1, [ANCHO / 3] * len(figuras))
-        for celda, f in zip(t.rows[0].cells, figuras):
-            p = celda.paragraphs[0]
-            p.paragraph_format.space_after = Pt(0)
-            imagen(p, f.find('img'), 5.3)
-            corridas(celda.add_paragraph(style='Caption'), f.find('figcaption'))
-        separador()
+    elif clase == 'pantalla':
+        pantalla(n)
+    elif clase == 'indice':
+        indice(n)
+    elif clase == 'ejemplo':
+        caja(n, 'F3F8FF', '1B2540')
     elif 'aviso' in clase:
         caja(n, 'FFF4F4' if 'no' in clase.split() else 'FFFAEB', '861717' if 'no' in clase.split() else '6F3905')
     elif 'tabla' in clase:
         filas = n.findall('.//tr')
         columnas = len(filas[0])
-        anchos = [3.4, 5.0, 4.0, 5.0] if columnas == 4 else [6.6, 10.8]
+        anchos = {2: [5.6, 11.8], 3: [5.2, 5.4, 6.8], 4: [2.9, 5.6, 5.9, 3.0]}[columnas]
         t = tabla(len(filas), anchos, 'Table Grid')
         for i, tr in enumerate(filas):
             for celda, td in zip(t.rows[i].cells, tr):
@@ -229,13 +301,23 @@ separador()
 for seccion in pagina.findall('.//section'):
     clases = seccion.get('class', '').split()
     modo = next((COLOR_MODO[c] for c in clases if c in COLOR_MODO), AZUL) if 'modo' in clases else None
-    if modo or seccion.get('id') in ('entrar', 'problemas', 'lideres'):
-        doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+    # Cada capitulo empieza en su hoja. Va en el parrafo y no como salto suelto, que dejaba paginas en blanco
+    p = doc.add_paragraph()
+    p.paragraph_format.page_break_before = True
+    p.paragraph_format.space_after, p.paragraph_format.line_spacing = Pt(0), Pt(2)
     for n in seccion:
-        bloque(n, modo)
+        if isinstance(n.tag, str):
+            bloque(n, modo)
 
 p = doc.add_paragraph(style='Caption')
 corridas(p, pagina.find('.//footer'))
+
+s.different_first_page_header_footer = True
+p = s.footer.paragraphs[0]
+p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+r = p.add_run('Manual de la app Control PV, página ')
+for x in (r, campo(p, 'PAGE', '2')):
+    x.font.size, x.font.color.rgb = Pt(9), RGBColor.from_string(SUAVE)
 
 esperadas = len(pagina.findall('.//img'))
 if fotos != esperadas:

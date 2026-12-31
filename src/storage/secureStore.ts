@@ -11,6 +11,8 @@ export type StoredUser = {
   punto_venta_id: number | null
   punto_venta_nombre: string | null
   debe_cambiar_password: boolean
+  /** Opcional: las sesiones viejas pueden no traerlo. */
+  modulos?: string[]
 }
 
 export async function saveSession(token: string, user: StoredUser) {

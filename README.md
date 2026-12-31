@@ -7,6 +7,8 @@ App Expo (React Native + TypeScript) para los roles `pvn` (Puntos de Venta Nacio
 
 **Venta con turno:** si el turno o el punto trabaja con ventas, las dos ven Vender (abrir turno, cobrar, mis ventas y cierre con cuadre). Lo decide el servidor en `GET /api/pvn/ventas/contexto`, no el rol. Cada venta se guarda cifrada en el celular antes de enviarla y se reintenta con el mismo uuid. Necesita la API que acepta `soporta_ventas` al abrir turno: despliega la API antes de repartir el APK.
 
+**Descuentos comerciales:** quien tiene ese módulo ve los descuentos de Comercial y los pasa a Regular u Oferta en Siesa. Las cajeras no lo ven. Detalle en `docs/descuentos-comerciales.md`.
+
 Consume la misma API del backend Next.js (`inventory-app`) vía un JWT propio emitido por `POST /api/auth/mobile/login`.
 
 ## Requisitos previos en el backend

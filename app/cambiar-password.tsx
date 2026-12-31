@@ -19,7 +19,7 @@ export default function CambiarPasswordScreen() {
 
   if (!user || !token) return <Redirect href="/login" />
   if (!user.debe_cambiar_password) {
-    return <Redirect href={homeRoute(user.rol)} />
+    return <Redirect href={homeRoute(user)} />
   }
 
   async function onSubmit() {
@@ -32,7 +32,7 @@ export default function CambiarPasswordScreen() {
     try {
       await cambiarPassword(token!, nueva)
       await markPasswordChanged()
-      router.replace(homeRoute(user!.rol) as never)
+      router.replace(homeRoute(user!) as never)
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Error al cambiar la contraseña')
     } finally {

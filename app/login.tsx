@@ -18,7 +18,7 @@ export default function LoginScreen() {
 
   if (user) {
     if (user.debe_cambiar_password) return <Redirect href="/cambiar-password" />
-    return <Redirect href={homeRoute(user.rol) as never} />
+    return <Redirect href={homeRoute(user) as never} />
   }
 
   async function onSubmit() {
